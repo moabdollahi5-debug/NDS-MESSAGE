@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090d16"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="NDS Message">
+  <meta name="description" content="Private two-person messaging"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="styles.css">
+  <title>NDS MESSAGE</title>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand"><div class="brandmark">N</div><div><div class="brandname">NDS <span>MESSAGE</span></div><div class="brandtag">PRIVATE CONNECTION</div></div></div>
+      <button class="iconbtn" id="settingsBtn" aria-label="تنظیمات">⚙</button>
+    </header>
+    <section class="identity"><div class="avatar" id="peerAvatar">A</div><div class="peer"><div class="peername" id="peerName">گفت‌وگوی خصوصی</div><div class="presence"><i></i><span id="presenceText">نسخه نمایشی · فقط روی همین دستگاه</span></div></div><button class="more" id="infoBtn">•••</button></section>
+    <div class="secureline"><span>✦</span> فضای گفت‌وگوی خصوصی <b>DEMO</b></div>
+    <section class="messages" id="messages" aria-live="polite">
+      <div class="daylabel">امروز</div>
+      <div class="welcome"><div class="welcomeicon">✦</div><h2>گفت‌وگوی شما،<br>فضای خصوصی شما.</h2><p>این پیش‌نمایش رابط کاربری است. پیام‌ها فعلاً فقط در همین مرورگر ذخیره می‌شوند.</p></div>
+    </section>
+    <div class="composer-wrap"><div class="composer"><button class="attach" id="attachBtn" aria-label="پیوست">＋</button><input id="messageInput" autocomplete="off" placeholder="پیام خصوصی بنویس…"><button class="send" id="sendBtn" aria-label="ارسال">➤</button></div><div class="footnote">NDS MESSAGE <span>·</span> PRIVATE BY DESIGN</div></div>
+  </main>
+  <div class="modal hidden" id="settingsModal"><div class="modalcard"><div class="modalhead"><h3>تنظیمات پیام‌رسان</h3><button class="close" data-close>×</button></div><label>نام نمایشی شما<input id="myName" placeholder="مثلاً Mo"></label><label>نام مخاطب<input id="contactName" placeholder="مثلاً Alex"></label><label>نشانی Supabase<input id="supabaseUrl" placeholder="https://....supabase.co" dir="ltr"></label><label>کلید عمومی (anon key)<input id="supabaseKey" placeholder="Supabase anon key" dir="ltr"></label><p class="hint">اتصال اینترنتی هنوز فعال نشده است. پس از ساخت پروژه Supabase، مقادیر را اینجا وارد می‌کنیم. کلید service_role را هرگز در این صفحه قرار ندهید.</p><button class="primary" id="saveSettings">ذخیره تنظیمات</button></div></div>
+  <input type="file" id="fileInput" hidden accept="image/*,video/*,.pdf,.doc,.docx,.txt">
+  <script src="app.js"></script>
+</body></html>
