@@ -1,1 +1,22 @@
-{"name":"NDS MESSAGE","short_name":"NDS Message","description":"Private two-person messaging","start_url":"./","scope":"./","display":"standalone","orientation":"portrait","background_color":"#090d16","theme_color":"#090d16","icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"}]}
+{
+  "name": "NDS MESSAGE",
+  "short_name": "NDS MESSAGE",
+  "description": "Private end-to-end encrypted messaging",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#070b08",
+  "theme_color": "#070b08",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

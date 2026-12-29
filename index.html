@@ -1,26 +1,117 @@
 <!doctype html>
-<html lang="fa" dir="rtl">
+<html lang="en">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#090d16"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="NDS Message">
-  <meta name="description" content="Private two-person messaging"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="styles.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#070b08">
+  <meta name="description" content="A private two-person messaging space.">
   <title>NDS MESSAGE</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
   <main class="shell">
-    <header class="topbar">
-      <div class="brand"><div class="brandmark">N</div><div><div class="brandname">NDS <span>MESSAGE</span></div><div class="brandtag">PRIVATE CONNECTION</div></div></div>
-      <button class="iconbtn" id="settingsBtn" aria-label="تنظیمات">⚙</button>
-    </header>
-    <section class="identity"><div class="avatar" id="peerAvatar">A</div><div class="peer"><div class="peername" id="peerName">گفت‌وگوی خصوصی</div><div class="presence"><i></i><span id="presenceText">نسخه نمایشی · فقط روی همین دستگاه</span></div></div><button class="more" id="infoBtn">•••</button></section>
-    <div class="secureline"><span>✦</span> فضای گفت‌وگوی خصوصی <b>DEMO</b></div>
-    <section class="messages" id="messages" aria-live="polite">
-      <div class="daylabel">امروز</div>
-      <div class="welcome"><div class="welcomeicon">✦</div><h2>گفت‌وگوی شما،<br>فضای خصوصی شما.</h2><p>این پیش‌نمایش رابط کاربری است. پیام‌ها فعلاً فقط در همین مرورگر ذخیره می‌شوند.</p></div>
+    <section id="authView" class="auth-view">
+      <div class="brand-lockup">
+        <div class="brand-mark"><span></span><span></span><span></span></div>
+        <div><div class="brand-name">NDS <b>MESSAGE</b></div><div class="brand-tag">PRIVATE CONNECTION</div></div>
+      </div>
+      <div class="auth-card">
+        <div class="eyebrow">YOUR PRIVATE SPACE</div>
+        <h1>Welcome back.</h1>
+        <p class="muted">Sign in to continue your private conversation.</p>
+        <form id="authForm">
+          <label for="email">Email address</label>
+          <input id="email" type="email" autocomplete="username" placeholder="you@example.com" required>
+          <label for="password">Password</label>
+          <input id="password" type="password" autocomplete="current-password" placeholder="Your password" required>
+          <button class="primary-btn full" type="submit" id="signInBtn">Sign in <span>↗</span></button>
+        </form>
+        <div class="secure-note"><i></i> Encrypted messages. Private by design.</div>
+      </div>
+      <details class="connection-settings" open>
+        <summary>Connection settings</summary>
+        <div class="settings-fields">
+          <label for="supabaseUrl">Supabase project URL</label>
+          <input id="supabaseUrl" type="url" placeholder="https://your-project.supabase.co" autocomplete="url">
+          <label for="supabaseKey">Supabase publishable key</label>
+          <textarea id="supabaseKey" rows="2" placeholder="sb_publishable_..." spellcheck="false"></textarea>
+          <button id="saveConfigBtn" class="secondary-btn" type="button">Save connection settings</button>
+          <p class="tiny muted">Use only your Publishable key. Never enter a service_role or secret key here.</p>
+        </div>
+      </details>
+      <div id="authStatus" class="status-line" role="status"></div>
     </section>
-    <div class="composer-wrap"><div class="composer"><button class="attach" id="attachBtn" aria-label="پیوست">＋</button><input id="messageInput" autocomplete="off" placeholder="پیام خصوصی بنویس…"><button class="send" id="sendBtn" aria-label="ارسال">➤</button></div><div class="footnote">NDS MESSAGE <span>·</span> PRIVATE BY DESIGN</div></div>
+
+    <section id="chatView" class="chat-view hidden">
+      <header class="topbar">
+        <div class="brand-lockup compact">
+          <div class="brand-mark"><span></span><span></span><span></span></div>
+          <div><div class="brand-name">NDS <b>MESSAGE</b></div><div class="brand-tag">PRIVATE CONNECTION</div></div>
+        </div>
+        <div class="top-actions">
+          <span class="online-pill"><i></i> SECURE</span>
+          <button id="settingsBtn" class="icon-btn" title="Security settings" aria-label="Security settings">⚙</button>
+          <button id="signOutBtn" class="icon-btn" title="Sign out" aria-label="Sign out">↗</button>
+        </div>
+      </header>
+
+      <div class="conversation-heading">
+        <div class="avatar" id="peerAvatar">N</div>
+        <div class="conversation-meta">
+          <h2 id="conversationTitle">Private conversation</h2>
+          <div class="subline"><span class="live-dot"></span><span id="connectionLabel">Connecting…</span></div>
+        </div>
+        <div class="encrypted-label"><span>⌑</span> E2E ENCRYPTED</div>
+      </div>
+
+      <div id="keySetup" class="key-setup hidden">
+        <div class="key-icon">⌑</div>
+        <div class="key-copy">
+          <h3>Unlock your conversation</h3>
+          <p>Enter the same strong shared passphrase on both devices. It is never sent to the server or saved.</p>
+        </div>
+        <form id="keyForm" class="key-form">
+          <input id="sharedPassphrase" type="password" autocomplete="off" placeholder="Shared secret phrase (20+ characters)" minlength="20" required>
+          <button class="primary-btn" type="submit">Unlock</button>
+        </form>
+        <p class="tiny muted">Share this passphrase with the other person through a separate secure channel. Do not send it in this chat.</p>
+      </div>
+
+      <div id="messages" class="messages" aria-live="polite">
+        <div class="empty-state"><div class="empty-orbit">✳</div><h3>Your space. Just the two of you.</h3><p>Messages are end-to-end encrypted on your device.</p></div>
+      </div>
+
+      <div id="imagePreview" class="image-preview hidden">
+        <img id="previewImg" alt="Selected image preview">
+        <div class="preview-info"><b id="previewName">Image ready</b><span>Encrypted before sending</span></div>
+        <button id="removeImageBtn" class="icon-btn" aria-label="Remove image">×</button>
+      </div>
+
+      <form id="composer" class="composer">
+        <input id="imageInput" type="file" accept="image/*" hidden>
+        <button id="attachBtn" class="attach-btn" type="button" title="Attach image" aria-label="Attach image">＋</button>
+        <textarea id="messageInput" rows="1" placeholder="Write a message…" maxlength="5000" disabled></textarea>
+        <button id="sendBtn" class="send-btn" type="submit" disabled aria-label="Send message">➤</button>
+      </form>
+      <div class="composer-foot"><span>ENTER TO SEND · SHIFT + ENTER FOR NEW LINE</span><span id="charCount">0 / 5000</span></div>
+      <div id="chatStatus" class="status-line" role="status"></div>
+    </section>
   </main>
-  <div class="modal hidden" id="settingsModal"><div class="modalcard"><div class="modalhead"><h3>تنظیمات پیام‌رسان</h3><button class="close" data-close>×</button></div><label>نام نمایشی شما<input id="myName" placeholder="مثلاً Mo"></label><label>نام مخاطب<input id="contactName" placeholder="مثلاً Alex"></label><label>نشانی Supabase<input id="supabaseUrl" placeholder="https://....supabase.co" dir="ltr"></label><label>کلید عمومی (anon key)<input id="supabaseKey" placeholder="Supabase anon key" dir="ltr"></label><p class="hint">اتصال اینترنتی هنوز فعال نشده است. پس از ساخت پروژه Supabase، مقادیر را اینجا وارد می‌کنیم. کلید service_role را هرگز در این صفحه قرار ندهید.</p><button class="primary" id="saveSettings">ذخیره تنظیمات</button></div></div>
-  <input type="file" id="fileInput" hidden accept="image/*,video/*,.pdf,.doc,.docx,.txt">
-  <script src="app.js"></script>
-</body></html>
+
+  <dialog id="securityDialog" class="security-dialog">
+    <form method="dialog" class="dialog-head"><div><div class="eyebrow">ACCOUNT & DEVICE</div><h2>Security settings</h2></div><button class="icon-btn" aria-label="Close">×</button></form>
+    <div class="dialog-body">
+      <div class="security-row"><span>Signed in as</span><b id="signedInEmail">—</b></div>
+      <div class="security-row"><span>Encryption</span><b class="green-text">AES-256-GCM · Local device</b></div>
+      <div class="security-row"><span>Key storage</span><b>Memory only</b></div>
+      <p class="tiny muted">Locking or refreshing the page clears the encryption key. You will need to enter the shared passphrase again. Images are resized and encrypted before being stored in the messages table.</p>
+      <button id="lockBtn" class="secondary-btn full" type="button">Lock conversation</button>
+    </div>
+  </dialog>
+  <dialog id="imageDialog" class="image-dialog"><button id="closeImageDialog" class="icon-btn" aria-label="Close image">×</button><img id="largeImage" alt="Encrypted image"></dialog>
+  <script src="./app.js"></script>
+</body>
+</html>
